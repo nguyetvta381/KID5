@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3: Pets – Word Search</title>
+<style>
+:root{--navy:#17345d;--blue:#dcecff;--line:#b8cce2;--gold:#f5c84c;--green:#27845d;--bg:#f3f7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--navy);padding:24px 14px}
+.wrap{max-width:900px;margin:auto;background:white;border-radius:24px;padding:28px;box-shadow:0 8px 28px #17345d12}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #edf2f8;padding-bottom:16px}
+.brand{font-weight:900;letter-spacing:.5px;font-size:22px;color:#d7193f;line-height:1}.brand span{display:block;color:#17212f;text-align:right;font-size:17px}
+.meta{font-size:12px;text-align:right;line-height:2;color:#4d6078}
+h1{text-align:center;font-size:27px;margin:22px 0 4px}.sub{text-align:center;font-weight:700;margin:0 0 22px;color:#60738c}
+.instruction{background:#e5f0ff;border-radius:14px;padding:14px 18px;font-weight:800;margin-bottom:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start}
+.board-wrap{max-width:540px;margin:auto;width:100%}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:10px;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;user-select:none}
+.cell{aspect-ratio:1;border:1px solid #cbd7e5;border-radius:5px;background:#fbfdff;color:#1c2e49;font-size:clamp(14px,2.7vw,23px);font-weight:800;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;min-width:0;touch-action:none;user-select:none}
+.cell.selected{background:#ffe89b;border-color:#d8a900}
+.cell.found{background:#c9f0dc;border-color:#32966c;color:#155b3e}
+.side{background:#f8fbff;border:1.5px solid #e0e9f4;border-radius:16px;padding:16px}
+.side h2{font-size:18px;margin:0 0 12px}
+.word-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}
+.word{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px;white-space:nowrap}
+.word.done{color:var(--green);text-decoration:line-through}
+.word-check{font-size:18px;color:#8da0b6}
+.word.done .word-check{color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button.action{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;background:#17345d;color:white}
+button.action.secondary{background:#e8eef7;color:#17345d}
+.feedback{font-weight:800;min-height:24px;margin-top:12px;color:#287451}
+.tip{font-size:12px;line-height:1.5;color:#6d7e94;margin-top:12px}
+@media(max-width:650px){.wrap{padding:18px 13px}.layout{grid-template-columns:1fr}.side{order:2}.word-list{grid-template-columns:repeat(2,1fr)}.header{align-items:flex-start}h1{font-size:22px}}
+
+/* Draw and speak about your pet */
+.pet-project{margin-top:30px;border-top:3px dashed #dce7f4;padding-top:24px}
+.pet-project h2{text-align:center;font-size:23px;margin:0 0 8px}
+.pet-project .lead{text-align:center;color:#657993;margin:0 0 18px}
+.pet-workspace{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:20px;align-items:start}
+.draw-panel,.speak-panel{border:2px solid var(--line);border-radius:18px;padding:16px;background:#fff}
+.panel-title{font-size:17px;font-weight:900;margin:0 0 12px}
+#petCanvas{width:100%;height:300px;display:block;border:2px solid #b8cce2;border-radius:18px;background:#fffdf7;touch-action:none;cursor:crosshair}
+.draw-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.draw-tools button,.record-tools button{border:0;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer;background:#e8eef7;color:#17345d}
+.draw-tools button.primary,.record-tools button.primary{background:#17345d;color:white}
+.draw-tools label{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.draw-tools input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
+.draw-tools input[type=range]{width:85px}
+.sentence-cards{display:grid;gap:9px;margin:12px 0 16px}
+.sentence-card{background:#f2f7ff;border:1px solid #d8e5f3;border-radius:12px;padding:10px 12px;font-weight:800;line-height:1.4}
+.sentence-card small{display:block;color:#6c7f98;font-weight:500;margin-top:3px}
+.record-tools{display:flex;flex-wrap:wrap;gap:8px}
+.record-status{font-size:13px;color:#63758d;min-height:38px;margin:10px 0}
+#petPlayback{width:100%;margin-top:8px;display:none}
+.pet-note{font-size:12px;color:#6b7e96;line-height:1.5;margin-top:12px}
+@media(max-width:650px){.pet-workspace{grid-template-columns:1fr}#petCanvas{height:250px}.pet-project h2{font-size:20px}}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="header">
+  <div class="brand">FREETALK<span>ENGLISH</span></div>
+  <div class="meta"><b>HOME STUDY WORKSHEET</b><br>UNIT 3: PETS – WORD SEARCH<br>Name: .....................................<br>Date: ......................................</div>
+ </header>
+ <h1>UNIT 3: PETS</h1>
+ <p class="sub">Progress Check 3</p>
+ <div class="instruction">I. Word search. Find and circle 10 words about pets.</div>
+ <section class="layout">
+  <div class="board-wrap">
+   <div class="board" id="board" aria-label="9 by 9 word search grid">
+    <button class="cell" type="button" data-r="0" data-c="0" aria-label="Row 1, column 1">F</button>
+<button class="cell" type="button" data-r="0" data-c="1" aria-label="Row 1, column 2">E</button>
+<button class="cell" type="button" data-r="0" data-c="2" aria-label="Row 1, column 3">A</button>
+<button class="cell" type="button" data-r="0" data-c="3" aria-label="Row 1, column 4">T</button>
+<button class="cell" type="button" data-r="0" data-c="4" aria-label="Row 1, column 5">H</button>
+<button class="cell" type="button" data-r="0" data-c="5" aria-label="Row 1, column 6">E</button>
+<button class="cell" type="button" data-r="0" data-c="6" aria-label="Row 1, column 7">R</button>
+<button class="cell" type="button" data-r="0" data-c="7" aria-label="Row 1, column 8">S</button>
+<button class="cell" type="button" data-r="0" data-c="8" aria-label="Row 1, column 9">X</button>
+<button class="cell" type="button" data-r="1" data-c="0" aria-label="Row 2, column 1">R</button>
+<button class="cell" type="button" data-r="1" data-c="1" aria-label="Row 2, column 2">C</button>
+<button class="cell" type="button" data-r="1" data-c="2" aria-label="Row 2, column 3">S</button>
+<button class="cell" type="button" data-r="1" data-c="3" aria-label="Row 2, column 4">N</button>
+<button class="cell" type="button" data-r="1" data-c="4" aria-label="Row 2, column 5">B</button>
+<button class="cell" type="button" data-r="1" data-c="5" aria-label="Row 2, column 6">E</button>
+<button class="cell" type="button" data-r="1" data-c="6" aria-label="Row 2, column 7">A</button>
+<button class="cell" type="button" data-r="1" data-c="7" aria-label="Row 2, column 8">K</button>
+<button class="cell" type="button" data-r="1" data-c="8" aria-label="Row 2, column 9">B</button>
+<button class="cell" type="button" data-r="2" data-c="0" aria-label="Row 3, column 1">A</button>
+<button class="cell" type="button" data-r="2" data-c="1" aria-label="Row 3, column 2">C</button>
+<button class="cell" type="button" data-r="2" data-c="2" aria-label="Row 3, column 3">S</button>
+<button class="cell" type="button" data-r="2" data-c="3" aria-label="Row 3, column 4">H</button>
+<button class="cell" type="button" data-r="2" data-c="4" aria-label="Row 3, column 5">E</button>
+<button class="cell" type="button" data-r="2" data-c="5" aria-label="Row 3, column 6">L</button>
+<button class="cell" type="button" data-r="2" data-c="6" aria-label="Row 3, column 7">L</button>
+<button class="cell" type="button" data-r="2" data-c="7" aria-label="Row 3, column 8">G</button>
+<button class="cell" type="button" data-r="2" data-c="8" aria-label="Row 3, column 9">H</button>
+<button class="cell" type="button" data-r="3" data-c="0" aria-label="Row 4, column 1">Q</button>
+<button class="cell" type="button" data-r="3" data-c="1" aria-label="Row 4, column 2">W</button>
+<button class="cell" type="button" data-r="3" data-c="2" aria-label="Row 4, column 3">H</button>
+<button class="cell" type="button" data-r="3" data-c="3" aria-label="Row 4, column 4">I</button>
+<button class="cell" type="button" data-r="3" data-c="4" aria-label="Row 4, column 5">S</button>
+<button class="cell" type="button" data-r="3" data-c="5" aria-label="Row 4, column 6">K</button>
+<button class="cell" type="button" data-r="3" data-c="6" aria-label="Row 4, column 7">E</button>
+<button class="cell" type="button" data-r="3" data-c="7" aria-label="Row 4, column 8">R</button>
+<button class="cell" type="button" data-r="3" data-c="8" aria-label="Row 4, column 9">S</button>
+<button class="cell" type="button" data-r="4" data-c="0" aria-label="Row 5, column 1">T</button>
+<button class="cell" type="button" data-r="4" data-c="1" aria-label="Row 5, column 2">N</button>
+<button class="cell" type="button" data-r="4" data-c="2" aria-label="Row 5, column 3">I</button>
+<button class="cell" type="button" data-r="4" data-c="3" aria-label="Row 5, column 4">F</button>
+<button class="cell" type="button" data-r="4" data-c="4" aria-label="Row 5, column 5">A</button>
+<button class="cell" type="button" data-r="4" data-c="5" aria-label="Row 5, column 6">R</button>
+<button class="cell" type="button" data-r="4" data-c="6" aria-label="Row 5, column 7">G</button>
+<button class="cell" type="button" data-r="4" data-c="7" aria-label="Row 5, column 8">W</button>
+<button class="cell" type="button" data-r="4" data-c="8" aria-label="Row 5, column 9">W</button>
+<button class="cell" type="button" data-r="5" data-c="0" aria-label="Row 6, column 1">U</button>
+<button class="cell" type="button" data-r="5" data-c="1" aria-label="Row 6, column 2">W</button>
+<button class="cell" type="button" data-r="5" data-c="2" aria-label="Row 6, column 3">R</button>
+<button class="cell" type="button" data-r="5" data-c="3" aria-label="Row 6, column 4">N</button>
+<button class="cell" type="button" data-r="5" data-c="4" aria-label="Row 6, column 5">H</button>
+<button class="cell" type="button" data-r="5" data-c="5" aria-label="Row 6, column 6">O</button>
+<button class="cell" type="button" data-r="5" data-c="6" aria-label="Row 6, column 7">P</button>
+<button class="cell" type="button" data-r="5" data-c="7" aria-label="Row 6, column 8">I</button>
+<button class="cell" type="button" data-r="5" data-c="8" aria-label="Row 6, column 9">S</button>
+<button class="cell" type="button" data-r="6" data-c="0" aria-label="Row 7, column 1">C</button>
+<button class="cell" type="button" data-r="6" data-c="1" aria-label="Row 7, column 2">L</button>
+<button class="cell" type="button" data-r="6" data-c="2" aria-label="Row 7, column 3">A</button>
+<button class="cell" type="button" data-r="6" data-c="3" aria-label="Row 7, column 4">W</button>
+<button class="cell" type="button" data-r="6" data-c="4" aria-label="Row 7, column 5">S</button>
+<button class="cell" type="button" data-r="6" data-c="5" aria-label="Row 7, column 6">F</button>
+<button class="cell" type="button" data-r="6" data-c="6" aria-label="Row 7, column 7">A</button>
+<button class="cell" type="button" data-r="6" data-c="7" aria-label="Row 7, column 8">N</button>
+<button class="cell" type="button" data-r="6" data-c="8" aria-label="Row 7, column 9">I</button>
+<button class="cell" type="button" data-r="7" data-c="0" aria-label="Row 8, column 1">L</button>
+<button class="cell" type="button" data-r="7" data-c="1" aria-label="Row 8, column 2">I</button>
+<button class="cell" type="button" data-r="7" data-c="2" aria-label="Row 8, column 3">A</button>
+<button class="cell" type="button" data-r="7" data-c="3" aria-label="Row 8, column 4">T</button>
+<button class="cell" type="button" data-r="7" data-c="4" aria-label="Row 8, column 5">Z</button>
+<button class="cell" type="button" data-r="7" data-c="5" aria-label="Row 8, column 6">U</button>
+<button class="cell" type="button" data-r="7" data-c="6" aria-label="Row 8, column 7">W</button>
+<button class="cell" type="button" data-r="7" data-c="7" aria-label="Row 8, column 8">G</button>
+<button class="cell" type="button" data-r="7" data-c="8" aria-label="Row 8, column 9">A</button>
+<button class="cell" type="button" data-r="8" data-c="0" aria-label="Row 9, column 1">Y</button>
+<button class="cell" type="button" data-r="8" data-c="1" aria-label="Row 9, column 2">Z</button>
+<button class="cell" type="button" data-r="8" data-c="2" aria-label="Row 9, column 3">F</button>
+<button class="cell" type="button" data-r="8" data-c="3" aria-label="Row 9, column 4">W</button>
+<button class="cell" type="button" data-r="8" data-c="4" aria-label="Row 9, column 5">N</button>
+<button class="cell" type="button" data-r="8" data-c="5" aria-label="Row 9, column 6">R</button>
+<button class="cell" type="button" data-r="8" data-c="6" aria-label="Row 9, column 7">S</button>
+<button class="cell" type="button" data-r="8" data-c="7" aria-label="Row 9, column 8">S</button>
+<button class="cell" type="button" data-r="8" data-c="8" aria-label="Row 9, column 9">K</button>
+   </div>
+   <div class="controls">
+    <button class="action" id="checkBtn" type="button">Check answers</button>
+    <button class="action secondary" id="resetBtn" type="button">Try again</button>
+   </div>
+   <div class="feedback" id="feedback" aria-live="polite">Drag across the letters to circle a word.</div>
+   <p class="tip">Tip: Most words go from left to right or top to bottom. Only two words are backwards. On a phone or tablet, drag your finger across the letters.</p>
+  </div>
+  <aside class="side">
+   <h2>Find these 10 words</h2>
+   <ul class="word-list"><li class="word" data-word="WHISKERS"><span class="word-check">○</span>Whiskers</li>
+<li class="word" data-word="FEATHERS"><span class="word-check">○</span>Feathers</li>
+<li class="word" data-word="WINGS"><span class="word-check">○</span>Wings</li>
+<li class="word" data-word="CLAWS"><span class="word-check">○</span>Claws</li>
+<li class="word" data-word="SHELL"><span class="word-check">○</span>Shell</li>
+<li class="word" data-word="TAIL"><span class="word-check">○</span>Tail</li>
+<li class="word" data-word="BEAK"><span class="word-check">○</span>Beak</li>
+<li class="word" data-word="PAWS"><span class="word-check">○</span>Paws</li>
+<li class="word" data-word="FIN"><span class="word-check">○</span>Fin</li>
+<li class="word" data-word="FUR"><span class="word-check">○</span>Fur</li></ul>
+   <p class="tip">Circle each word in the grid. The word will turn green when you find it.</p>
+  </aside>
+ </section>
+
+ <section class="pet-project" aria-labelledby="petProjectTitle">
+  <h2 id="petProjectTitle">II. My Pet – Draw and Speak</h2>
+  <p class="lead">Draw your pet. Then tell us about it in English!</p>
+  <div class="pet-workspace">
+   <div class="draw-panel">
+    <h3 class="panel-title">1. Draw your pet</h3>
+    <canvas id="petCanvas" aria-label="Drawing area for your pet"></canvas>
+    <div class="draw-tools">
+     <label>Color <input id="penColor" type="color" value="#17345d"></label>
+     <label>Brush <input id="penSize" type="range" min="2" max="18" value="5"></label>
+     <button id="undoDraw" type="button">Undo</button>
+     <button id="clearDraw" type="button">Clear</button>
+     <button class="primary" id="saveDraw" type="button">Save picture</button>
+    </div>
+    <p class="pet-note">Use your finger, mouse or a stylus to draw inside the box.</p>
+   </div>
+   <div class="speak-panel">
+    <h3 class="panel-title">2. Talk about your pet</h3>
+    <p style="margin:0;color:#657993;font-size:14px">Look at your drawing. You can use these ideas:</p>
+    <div class="sentence-cards">
+     <div class="sentence-card">This is my pet.<small>It is a dog / cat / bird / fish.</small></div>
+     <div class="sentence-card">Its name is ______.<small>Say your pet's name.</small></div>
+     <div class="sentence-card">It is ______.<small>big / small / cute / funny</small></div>
+     <div class="sentence-card">I love my pet!</div>
+    </div>
+    <div class="record-tools">
+     <button class="primary" id="recordPet" type="button">● Record</button>
+     <button id="stopPet" type="button" disabled>Stop</button>
+     <button id="playPet" type="button" disabled>Play</button>
+    </div>
+    <div class="record-status" id="recordStatus" aria-live="polite">Press Record and speak about your pet.</div>
+    <audio id="petPlayback" controls></audio>
+    <p class="pet-note">Allow microphone access when your browser asks. Your recording stays on this device unless you choose to share it.</p>
+   </div>
+  </div>
+ </section>
+
+</main>
+<script>
+const words = ["WHISKERS", "FEATHERS", "WINGS", "CLAWS", "SHELL", "TAIL", "BEAK", "PAWS", "FIN", "FUR"];
+const board = document.getElementById('board');
+const cells = [...document.querySelectorAll('.cell')];
+const found = new Set();
+let selecting = false, start = null, current = [];
+const key = (r,c) => `${r},${c}`;
+function cellAt(r,c) { return cells.find(el => +el.dataset.r===r && +el.dataset.c===c); }
+function clearPreview() {
+  cells.forEach(el => el.classList.remove('selected'));
+}
+function lineCells(a,b) {
+  const dr=b.r-a.r, dc=b.c-a.c;
+  if (!(dr===0 || dc===0 || Math.abs(dr)===Math.abs(dc))) return [];
+  const steps=Math.max(Math.abs(dr),Math.abs(dc));
+  const sr=steps ? dr/steps : 0, sc=steps ? dc/steps : 0;
+  const out=[];
+  for(let i=0;i<=steps;i++) out.push({r:a.r+i*sr,c:a.c+i*sc});
+  return out;
+}
+function coordsFromPointer(e) {
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(!el || !el.classList.contains('cell')) return null;
+  return {r:+el.dataset.r,c:+el.dataset.c};
+}
+function showPreview(coords) {
+  clearPreview(); current=coords;
+  coords.forEach(p=>cellAt(p.r,p.c)?.classList.add('selected'));
+}
+board.addEventListener('pointerdown',e=>{
+  const p=coordsFromPointer(e); if(!p) return;
+  selecting=true; start=p; board.setPointerCapture?.(e.pointerId); showPreview([p]); e.preventDefault();
+});
+board.addEventListener('pointermove',e=>{
+  if(!selecting) return;
+  const p=coordsFromPointer(e); if(!p) return;
+  showPreview(lineCells(start,p));
+});
+board.addEventListener('pointerup',()=>{
+  if(!selecting) return;
+  selecting=false;
+  const chosen=current.map(p=>cellAt(p.r,p.c).textContent).join('');
+  const reverse=chosen.split('').reverse().join('');
+  const match=words.find(w=>w===chosen || w===reverse);
+  clearPreview();
+  if(match && !found.has(match)) {
+    found.add(match);
+    const matchedCells=current.map(p=>cellAt(p.r,p.c));
+    matchedCells.forEach(el=>el.classList.add('found'));
+    document.querySelector(`[data-word="${match}"]`)?.classList.add('done');
+    const li=document.querySelector(`[data-word="${match}"] .word-check`);
+    if(li) li.textContent='✓';
+    document.getElementById('feedback').textContent=`Great! You found ${match.toLowerCase()}.`;
+  } else if(match && found.has(match)) {
+    document.getElementById('feedback').textContent='You have already found that word.';
+  } else if(current.length>1) {
+    document.getElementById('feedback').textContent='Not a word on the list. Try another line!';
+  }
+  current=[]; start=null;
+});
+board.addEventListener('pointercancel',()=>{selecting=false;clearPreview();current=[];start=null;});
+document.getElementById('checkBtn').addEventListener('click',()=>{
+  document.getElementById('feedback').textContent = found.size===words.length
+    ? 'Excellent! You found all 10 words!'
+    : `You found ${found.size} out of 10 words. Keep looking!`;
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  found.clear(); clearPreview(); current=[]; start=null; selecting=false;
+  cells.forEach(el=>el.classList.remove('found','selected'));
+  document.querySelectorAll('.word').forEach(el=>el.classList.remove('done'));
+  document.querySelectorAll('.word-check').forEach(el=>el.textContent='○');
+  document.getElementById('feedback').textContent='Drag across the letters to circle a word.';
+});
+
+// Drawing canvas: mouse, touch and stylus support.
+const petCanvas = document.getElementById('petCanvas');
+const petCtx = petCanvas.getContext('2d');
+let drawing = false, lastPoint = null, strokes = [], activeStroke = null;
+function resizePetCanvas(){
+  const ratio = window.devicePixelRatio || 1;
+  const rect = petCanvas.getBoundingClientRect();
+  const old = document.createElement('canvas');
+  old.width = petCanvas.width; old.height = petCanvas.height;
+  if(old.width && old.height) old.getContext('2d').drawImage(petCanvas,0,0);
+  petCanvas.width = Math.round(rect.width*ratio);
+  petCanvas.height = Math.round(rect.height*ratio);
+  petCtx.setTransform(ratio,0,0,ratio,0,0);
+  petCtx.lineCap='round'; petCtx.lineJoin='round';
+  if(old.width && old.height) petCtx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);
+}
+function redrawPet(){
+  const rect=petCanvas.getBoundingClientRect();
+  const ratio=window.devicePixelRatio||1;
+  petCtx.clearRect(0,0,rect.width,rect.height);
+  petCtx.fillStyle='#fffdf7';petCtx.fillRect(0,0,rect.width,rect.height);
+  strokes.forEach(st=>{
+    if(!st.points.length)return;
+    petCtx.beginPath();petCtx.strokeStyle=st.color;petCtx.lineWidth=st.size;
+    petCtx.moveTo(st.points[0].x,st.points[0].y);
+    st.points.slice(1).forEach(pt=>petCtx.lineTo(pt.x,pt.y));
+    if(st.points.length===1){petCtx.lineTo(st.points[0].x+0.1,st.points[0].y+0.1);}
+    petCtx.stroke();
+  });
+}
+function petPoint(e){
+  const r=petCanvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+petCanvas.addEventListener('pointerdown',e=>{
+  drawing=true;petCanvas.setPointerCapture(e.pointerId);
+  const pt=petPoint(e);
+  activeStroke={color:document.getElementById('penColor').value,size:+document.getElementById('penSize').value,points:[pt]};
+  strokes.push(activeStroke);redrawPet();e.preventDefault();
+});
+petCanvas.addEventListener('pointermove',e=>{
+  if(!drawing||!activeStroke)return;
+  activeStroke.points.push(petPoint(e));redrawPet();e.preventDefault();
+});
+function finishPetStroke(){drawing=false;activeStroke=null;}
+petCanvas.addEventListener('pointerup',finishPetStroke);
+petCanvas.addEventListener('pointercancel',finishPetStroke);
+document.getElementById('undoDraw').addEventListener('click',()=>{strokes.pop();redrawPet();});
+document.getElementById('clearDraw').addEventListener('click',()=>{strokes=[];redrawPet();});
+document.getElementById('saveDraw').addEventListener('click',()=>{
+  const link=document.createElement('a');link.download='my-pet-drawing.png';
+  link.href=petCanvas.toDataURL('image/png');link.click();
+});
+resizePetCanvas();redrawPet();
+window.addEventListener('resize',()=>{resizePetCanvas();redrawPet();});
+
+// Audio recording with MediaRecorder support check and clear feedback.
+let petRecorder=null, petChunks=[], petAudioUrl=null, petStream=null;
+const recordBtn=document.getElementById('recordPet');
+const stopBtn=document.getElementById('stopPet');
+const playBtn=document.getElementById('playPet');
+const statusEl=document.getElementById('recordStatus');
+const playback=document.getElementById('petPlayback');
+recordBtn.addEventListener('click',async()=>{
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    statusEl.textContent='Recording is not supported in this browser. Please open the HTML in the latest Chrome or Edge and allow microphone access.';
+    return;
+  }
+  try{
+    petStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mimeOptions=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+    const mime=mimeOptions.find(t=>MediaRecorder.isTypeSupported(t));
+    petRecorder=mime?new MediaRecorder(petStream,{mimeType:mime}):new MediaRecorder(petStream);
+    petChunks=[];
+    petRecorder.ondataavailable=e=>{if(e.data && e.data.size)petChunks.push(e.data);};
+    petRecorder.onstop=()=>{
+      const blob=new Blob(petChunks,{type:petRecorder.mimeType||'audio/webm'});
+      if(petAudioUrl)URL.revokeObjectURL(petAudioUrl);
+      petAudioUrl=URL.createObjectURL(blob);
+      playback.src=petAudioUrl;playback.style.display='block';
+      playBtn.disabled=false;statusEl.textContent='Recording ready! Press Play to listen to your speaking.';
+      if(petStream)petStream.getTracks().forEach(t=>t.stop());
+    };
+    petRecorder.start();
+    recordBtn.disabled=true;stopBtn.disabled=false;playBtn.disabled=true;
+    statusEl.textContent='Recording… Speak clearly about your pet.';
+  }catch(err){
+    statusEl.textContent=err && err.name==='NotAllowedError'
+      ?'Microphone permission was blocked. Allow microphone access in your browser settings and try again.'
+      :'Could not start recording. Check that your microphone is connected and try again.';
+  }
+});
+stopBtn.addEventListener('click',()=>{
+  if(petRecorder && petRecorder.state!=='inactive')petRecorder.stop();
+  recordBtn.disabled=false;stopBtn.disabled=true;
+});
+playBtn.addEventListener('click',()=>{
+  if(playback.src)playback.play().catch(()=>{statusEl.textContent='Could not play the recording. Please try recording again.';});
+});
+
+</script>
+
+<script src="./tracker.js"></script>
+</body>
+</html>
