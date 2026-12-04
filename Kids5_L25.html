@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4: Home – Lesson 4: Story</title>
+<style>
+:root{--navy:#193d65;--teal:#19a69f;--pink:#ed8295;--line:#d9e7ef;--pale:#f2f8fc}
+*{box-sizing:border-box}body{margin:0;background:#f3f8fc;color:#26394d;font-family:Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#eaf7ff,#effbf5);border:2px solid #d9e9ed;border-radius:22px;padding:20px;text-align:center}
+.brand{font-weight:900;letter-spacing:2px;color:#d52d4d}.brand span{color:#172d45}
+h1{color:var(--navy);font-size:clamp(26px,5vw,36px);margin:9px 0 3px}.sub{color:#688198;font-weight:700}
+.name{margin-top:12px}.name input{padding:9px 11px;border:2px solid #cbdfe9;border-radius:10px;font-size:15px}
+section{background:white;border:1px solid #e2ebf1;border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 5px 18px #173d600c}
+h2{color:var(--navy);font-size:22px;margin:0 0 6px}.hint{font-size:14px;color:#71869a;line-height:1.5;margin:0 0 15px}
+.matchgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.matchcol{display:flex;flex-direction:column;gap:10px}.verb,.phrase{border:2px solid var(--line);border-radius:13px;padding:12px;background:#f7fbfe;font-weight:800;text-align:center;cursor:pointer;min-height:49px}.verb.active,.phrase.active{border-color:var(--teal);background:#e0f5f1}.verb.done,.phrase.done{background:#e5f8ed;border-color:#76c99c;color:#26774f}.verb{color:#244b70}.phrase{color:#3b5872}
+.feedback{min-height:22px;text-align:center;color:#28805b;font-weight:800;margin-top:10px}
+.model{background:#f0f9ff;border:2px solid #d7eaf4;border-radius:17px;padding:15px;margin:12px 0}
+.model h3{color:var(--navy);margin:0 0 9px}.sample{font-size:18px;line-height:1.8;font-weight:700;color:#294b6d}.sample span{color:#14968e}
+.sentence{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:white;border:1px solid #e0ebf1;border-radius:11px;margin:7px 0}
+.sentence button{border:0;border-radius:9px;background:#eaf3fa;color:var(--navy);font-weight:800;padding:7px 10px;cursor:pointer}
+.record{background:#fff9e9;border:2px dashed #e8ce76;border-radius:16px;padding:14px;margin-top:13px;text-align:center}
+.btn{border:0;border-radius:11px;padding:10px 15px;background:var(--teal);color:white;font-weight:800;cursor:pointer;margin:4px}.btn.pink{background:var(--pink)}.btn.light{background:#eaf3fa;color:var(--navy)}
+audio{width:100%;margin-top:10px}
+.status{text-align:center;min-height:22px;color:#287d59;font-weight:800;margin-top:9px}
+.progress{height:9px;background:#e4edf3;border-radius:20px;overflow:hidden;margin:14px 0 6px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#83d6a7)}
+.stats{display:flex;justify-content:space-between;color:#71869a;font-size:13px}
+@media(max-width:560px){.wrap{padding:10px}section{padding:13px}.matchgrid{gap:7px}.verb,.phrase{padding:10px 6px;font-size:14px}.sample{font-size:16px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand">FREETALK <span>ENGLISH</span></div><div class="sub">HOME STUDY WORKSHEET · WS_ODI3_U4_L4</div><h1>🏠 UNIT 4: HOME</h1><div class="sub">Lesson 4: Story</div><div class="name"><input placeholder="Name"><input type="date" aria-label="Date"></div></header>
+<div class="progress"><div class="bar" id="bar"></div></div><div class="stats"><span id="progress">Let's begin!</span><span id="score">⭐ 0 stars</span></div>
+<section><h2>I. 🔗 Match the Words</h2><p class="hint">Tap one action on the left, then tap the correct phrase on the right.</p><div class="matchgrid" id="matching"></div><div class="feedback" id="matchFeedback">Match all six actions!</div></section>
+<section><h2>II. 🎤 Speaking: What Can You Do?</h2><p class="hint">Look at the pictures and say what you can do at home. Listen to the model first, then record your voice.</p>
+<div class="model"><h3>🌟 Speaking Model</h3><div class="sample">Hello! My name is ______.<br>At home, I can <span>sweep the floor</span>.<br>I can <span>put away my toys</span>.<br>I can <span>dust the shelves</span>.<br>I can <span>take out the garbage</span>.<br>I like helping my family. Goodbye!</div><button class="btn light" onclick="speak('Hello! My name is... At home, I can sweep the floor. I can put away my toys. I can dust the shelves. I can take out the garbage. I like helping my family. Goodbye!')">🔊 Listen to the model</button></div>
+<h3 style="color:var(--navy)">Choose a sentence and practice</h3><div id="sentenceList"></div>
+<div class="record"><div style="font-weight:900;color:#765b18">🎙️ My Speaking Recording</div><p class="hint">Try to say 3–5 sentences about what you can do at home.</p><button class="btn pink" id="record">● Record</button><button class="btn light" id="stop" disabled>■ Stop</button><div class="status" id="recordStatus">Press Record and start speaking.</div><audio id="playback" controls style="display:none"></audio></div>
+</section>
+<section style="text-align:center;background:#effbf5"><h2>🏆 Great Job!</h2><div style="font-size:34px">⭐ 🏠 ⭐</div><div class="status" id="finish">Complete the matching activity and practice speaking!</div></section>
+</main>
+<script>
+const pairs=[['Sweep','the floor.'],['Put away','your toys.'],['Dust','the shelves.'],['Dry','the dishes.'],['Take out','the garbage.'],['Hang up','your clothes.']];
+let selectedVerb=null,matched=new Set(),stars=0;
+const match=document.getElementById('matching');
+const verbCol=document.createElement('div');verbCol.className='matchcol';
+const phraseCol=document.createElement('div');phraseCol.className='matchcol';
+match.append(verbCol,phraseCol);
+let verbs=[],phrases=[];
+pairs.forEach((p,i)=>{let v=document.createElement('button');v.className='verb';v.textContent=p[0];v.dataset.id=i;v.onclick=()=>selectVerb(i);verbs[i]=v;verbCol.append(v)});
+const phraseOrder=[4,1,2,0,3,5];
+phraseOrder.forEach(i=>{let b=document.createElement('button');b.className='phrase';b.textContent='________ '+pairs[i][1];b.dataset.id=i;b.onclick=()=>selectPhrase(i);phrases[i]=b;phraseCol.append(b)});
+function selectVerb(i){if(matched.has(i))return;selectedVerb=i;verbs.forEach(v=>v.classList.remove('active'));verbs[i].classList.add('active');document.getElementById('matchFeedback').textContent='Now choose the matching phrase.'}
+function selectPhrase(i){if(selectedVerb===null||matched.has(i))return;let f=document.getElementById('matchFeedback');if(i===selectedVerb){matched.add(i);verbs[i].classList.remove('active');verbs[i].classList.add('done');phrases[i].classList.add('done');stars++;f.textContent='🌟 Correct! '+pairs[i][0]+' '+pairs[i][1];selectedVerb=null;update()}else{f.textContent='Try again. Think about the action and the phrase.'}}
+function update(){let n=matched.size;document.getElementById('progress').textContent=n+' / 6 matches completed';document.getElementById('score').textContent='⭐ '+stars+' stars';document.getElementById('bar').style.width=(n/6*100)+'%';if(n===6)document.getElementById('finish').textContent='Excellent! Now tell us what you can do at home!'}
+function speak(t){if(!('speechSynthesis'in window)){alert('Speech is not supported in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.86;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en-US/i.test(v.lang)&&/Google/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang));speechSynthesis.speak(u)}
+const sentences=['I can sweep the floor.','I can put away my toys.','I can dust the shelves.','I can dry the dishes.','I can take out the garbage.','I can hang up my clothes.'];
+sentences.forEach(t=>{let row=document.createElement('div');row.className='sentence';let span=document.createElement('span');span.textContent=t;let b=document.createElement('button');b.textContent='🔊 Listen';b.onclick=()=>speak(t);row.append(span,b);document.getElementById('sentenceList').append(row)});
+let recorder=null,chunks=[],stream=null;
+document.getElementById('record').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{let audio=document.getElementById('playback');audio.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));audio.style.display='block';document.getElementById('recordStatus').textContent='Recording saved on this device. Listen to your speaking!';stream.getTracks().forEach(t=>t.stop())};recorder.start();document.getElementById('record').disabled=true;document.getElementById('stop').disabled=false;document.getElementById('recordStatus').textContent='🔴 Recording... speak now!'}catch(e){document.getElementById('recordStatus').textContent='Please allow microphone access in your browser.'}};
+document.getElementById('stop').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();document.getElementById('record').disabled=false;document.getElementById('stop').disabled=true}};
+update();
+</script>
+<script src="./homework-score-bot.js"></script>
+<script src="./tracker.js"></script>
+<script src="speaking-recognition.js"></script>
+</body></html>
