@@ -1,137 +1,127 @@
-/* KIDS HOMEWORK TRACKER
-   Configure SHEETS_WEB_APP_URL after deploying Google Apps Script.
-*/
+/* KID5 HOMEWORK TRACKER — submits student identity + Homework Score Bot result to Google Sheets. */
 (function () {
   "use strict";
+  if (window.__kidHomeworkTrackerLoaded) return;
+  window.__kidHomeworkTrackerLoaded = true;
+
   const CONFIG = {
-    course: "Kids 5",
-    sheetsUrl: "PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+    course: "KID5",
+    // Google Apps Script Web App supplied for the homework tracking sheet.
+    sheetsUrl: "https://script.google.com/macros/s/AKfycbyvNQ6u5xWGhcAQCkqYJSxKknSmfU5Gl8VE-NNK2MwqL_YEmzZg7VsulEDjWLWrnivl/exec"
   };
-  const STORE_KEY = "kids_hw_tracker_v1";
-  const STUDENT_KEY = "kid_student_name";
-  const pageTitle = document.title || location.pathname.split("/").pop();
-  const path = decodeURIComponent(location.pathname);
-  const match = pageTitle.match(/Unit\s*(\d+).*Lesson\s*(\d+)/i) ||
-                path.match(/Unit[_\s-]*(\d+).*Lesson[_\s-]*(\d+)/i) ||
-                pageTitle.match(/Kids\s*5.*L(?:esson)?\s*(\d+)/i) ||
-                path.match(/Kids5_L(\d+)/i);
-  const unit = match && match.length >= 3 ? "Unit " + match[1] : "";
-  const lesson = match && match.length >= 3 ? "Lesson " + match[2] :
-                 (match && match[1] ? "Lesson " + match[1] : pageTitle);
-  const read = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (_) { return {}; } };
-  const write = (v) => localStorage.setItem(STORE_KEY, JSON.stringify(v));
-  let state = read();
-  const key = CONFIG.course + "|" + location.pathname;
-  if (!state[key]) state[key] = { events: [], interactions: 0, submitted: false, startedAt: new Date().toISOString() };
-  const pageState = state[key];
-  function log(event, extra = {}) {
-    const record = {
-      studentName: localStorage.getItem(STUDENT_KEY) || "",
-      course: CONFIG.course, unit, lesson, event,
-      pageTitle, pageUrl: location.href,
-      timestamp: new Date().toISOString(),
-      interactions: pageState.interactions,
-      ...extra
-    };
-    pageState.events.push(record);
-    state[key] = pageState; write(state);
-    if (CONFIG.sheetsUrl && CONFIG.sheetsUrl.indexOf("PASTE_GOOGLE") !== 0) {
-      fetch(CONFIG.sheetsUrl, {
-        method: "POST", mode: "no-cors", keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(record)
-      }).catch(() => {});
-    }
-  }
-  function setStudent(name) {
-    localStorage.setItem(STUDENT_KEY, name.trim());
-    studentLabel.textContent = name.trim();
-    log("Student identified");
-    panel.classList.remove("open");
-  }
+  const NAME_KEY = "kid_student_name";
+  const EMAIL_KEY = "kid_student_email";
+  const fileName = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
+  const homeworkName = fileName.replace(/\.html?$/i, "").replace(/[_-]+/g, " ").trim();
+  const isIndex = /^index$/i.test(homeworkName);
+  const pageLabel = isIndex ? "Trang danh sách bài tập" : homeworkName;
+
   const style = document.createElement("style");
   style.textContent = `
-    #kidsTracker{position:fixed;right:14px;bottom:14px;z-index:2147483000;font:14px/1.4 Arial,sans-serif;color:#172033}
-    #kidsTracker *{box-sizing:border-box}
-    #kidsTracker .kt-toggle{border:0;border-radius:999px;background:#087f5b;color:#fff;padding:13px 18px;font-weight:700;box-shadow:0 5px 20px #0003;cursor:pointer}
-    #kidsTracker .kt-panel{display:none;width:min(320px,calc(100vw - 28px));background:#fff;border:1px solid #dbe3ea;border-radius:16px;padding:16px;box-shadow:0 8px 32px #0003;margin-bottom:10px}
-    #kidsTracker .kt-panel.open{display:block}
-    #kidsTracker input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:8px 0}
-    #kidsTracker button.kt-action{width:100%;padding:11px;border:0;border-radius:9px;background:#087f5b;color:#fff;font-weight:700;margin-top:8px;cursor:pointer}
-    #kidsTracker button.kt-secondary{background:#334155}
-    #kidsTracker .kt-muted{font-size:12px;color:#64748b}
-    #kidsTracker .kt-progress{height:7px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:8px 0}
-    #kidsTracker .kt-progress span{display:block;height:100%;background:#0d9488;width:0}
-    @media print{#kidsTracker{display:none!important}}
+    #kidHomeworkTracker{position:fixed;left:14px;bottom:14px;z-index:2147483001;font:13px/1.45 Arial,sans-serif;color:#172033}
+    #kidHomeworkTracker *{box-sizing:border-box}
+    #kidHomeworkTracker .kht-toggle{border:0;border-radius:999px;background:#087f5b;color:white;padding:12px 16px;font-weight:800;box-shadow:0 5px 18px #0003;cursor:pointer}
+    #kidHomeworkTracker .kht-panel{display:none;width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid #dbe3ea;border-radius:15px;padding:14px;box-shadow:0 8px 28px #0003;margin-bottom:9px}
+    #kidHomeworkTracker .kht-panel.open{display:block}
+    #kidHomeworkTracker input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 9px;font-size:14px}
+    #kidHomeworkTracker label{font-weight:700;font-size:12px}
+    #kidHomeworkTracker .kht-meta{font-size:12px;color:#64748b;margin:4px 0 10px}
+    #kidHomeworkTracker .kht-score{background:#eff6ff;border-radius:9px;padding:10px;margin:9px 0;font-weight:700}
+    #kidHomeworkTracker .kht-score strong{font-size:20px;color:#17366d}
+    #kidHomeworkTracker button.kht-submit{width:100%;border:0;border-radius:9px;background:#087f5b;color:#fff;padding:11px;font-weight:800;cursor:pointer;margin-top:5px}
+    #kidHomeworkTracker .kht-status{font-size:12px;color:#475569;margin-top:8px;overflow-wrap:anywhere}
+    @media print{#kidHomeworkTracker{display:none!important}}
   `;
   document.head.appendChild(style);
+
   const root = document.createElement("div");
-  root.id = "kidsTracker";
+  root.id = "kidHomeworkTracker";
   root.innerHTML = `
-    <div class="kt-panel" id="ktPanel">
-      <strong>📚 NỘP BÀI TẬP</strong>
-      <p class="kt-muted">${CONFIG.course} · ${unit || "Bài tập"} · ${lesson}</p>
-      <label for="ktName">Tên học viên</label>
-      <input id="ktName" autocomplete="name" placeholder="Nhập họ và tên">
-      <div class="kt-muted" id="ktStudentLabel"></div>
-      <div class="kt-progress"><span id="ktBar"></span></div>
-      <div class="kt-muted" id="ktStats">Chưa ghi nhận thao tác</div>
-      <button class="kt-action" id="ktSaveName">Lưu tên học viên</button>
-      <button class="kt-action" id="ktSubmit">SUBMIT HOMEWORK</button>
-      <button class="kt-action kt-secondary" id="ktChange">Đổi học viên</button>
-      <p class="kt-muted" id="ktNotice">Tiến độ được lưu trên thiết bị. Khi cấu hình Google Sheets, dữ liệu sẽ được gửi lên bảng theo dõi.</p>
+    <div class="kht-panel" id="khtPanel">
+      <b>📤 NỘP BÀI & GHI NHẬN KẾT QUẢ</b>
+      <div class="kht-meta">${CONFIG.course} · ${pageLabel}</div>
+      <label for="khtEmail">Email đăng nhập hệ thống</label>
+      <input id="khtEmail" type="email" autocomplete="email" placeholder="Nhập email">
+      <label for="khtName">Tên học viên</label>
+      <input id="khtName" autocomplete="name" placeholder="Nhập họ và tên">
+      <div class="kht-score">Điểm Homework Score Bot: <strong id="khtScore">— / —</strong><div class="kht-meta" id="khtDetail">Hoàn thành và kiểm tra bài để cập nhật điểm.</div></div>
+      <button class="kht-submit" id="khtSubmit">SUBMIT HOMEWORK</button>
+      <div class="kht-status" id="khtStatus">Thông tin sẽ được gửi lên Google Sheets khi nhấn Submit.</div>
     </div>
-    <button class="kt-toggle" id="ktToggle">📤 Submit homework</button>
+    <button class="kht-toggle" id="khtToggle">📤 Submit homework</button>
   `;
   document.body.appendChild(root);
-  const panel = root.querySelector("#ktPanel");
-  const nameInput = root.querySelector("#ktName");
-  const studentLabel = root.querySelector("#ktStudentLabel");
-  const stats = root.querySelector("#ktStats");
-  const bar = root.querySelector("#ktBar");
-  const update = () => {
-    const count = pageState.interactions;
-    stats.textContent = `Đã ghi nhận ${count} thao tác trên trang này`;
-    bar.style.width = Math.min(100, count * 10) + "%";
-    const n = localStorage.getItem(STUDENT_KEY) || "";
-    studentLabel.textContent = n ? "Học viên: " + n : "Chưa nhập tên học viên";
-    if (n) nameInput.value = n;
-  };
-  root.querySelector("#ktToggle").onclick = () => panel.classList.toggle("open");
-  root.querySelector("#ktSaveName").onclick = () => {
-    if (!nameInput.value.trim()) { nameInput.focus(); return; }
-    setStudent(nameInput.value);
-    update();
-  };
-  root.querySelector("#ktChange").onclick = () => {
-    localStorage.removeItem(STUDENT_KEY);
-    nameInput.value = ""; studentLabel.textContent = "Hãy nhập tên học viên";
-    panel.classList.add("open"); nameInput.focus();
-  };
-  root.querySelector("#ktSubmit").onclick = () => {
-    const n = localStorage.getItem(STUDENT_KEY) || nameInput.value.trim();
-    if (!n) { panel.classList.add("open"); nameInput.focus(); alert("Vui lòng nhập tên học viên trước khi nộp bài."); return; }
-    if (!localStorage.getItem(STUDENT_KEY)) setStudent(n);
-    log("Homework submitted", { status: "Submitted", interactionCount: pageState.interactions });
-    pageState.submitted = true; state[key] = pageState; write(state);
-    root.querySelector("#ktNotice").textContent = CONFIG.sheetsUrl.startsWith("PASTE_GOOGLE")
-      ? "Đã lưu trên thiết bị. Cần cấu hình URL Google Apps Script để gửi lên Sheets."
-      : "Đã gửi yêu cầu nộp bài. Hãy kiểm tra Google Sheets để xác nhận dữ liệu.";
-    update();
-  };
-  document.addEventListener("click", function (e) {
-    if (e.target.closest("#kidsTracker")) return;
-    const el = e.target.closest("button,[role=button],a");
-    if (!el) return;
-    pageState.interactions++; state[key] = pageState; write(state); update();
-  }, true);
-  document.addEventListener("change", function (e) {
-    if (e.target.closest("#kidsTracker")) return;
-    if (e.target.matches("input,select,textarea")) {
-      pageState.interactions++; state[key] = pageState; write(state); update();
+
+  const $ = id => root.querySelector("#" + id);
+  const panel = $("khtPanel");
+  const emailInput = $("khtEmail");
+  const nameInput = $("khtName");
+  const status = $("khtStatus");
+  emailInput.value = localStorage.getItem(EMAIL_KEY) || "";
+  nameInput.value = localStorage.getItem(NAME_KEY) || "";
+
+  function currentScore() {
+    const r = window.HOMEWORK_SCORE_BOT_RESULT || {};
+    return {
+      score: Number.isFinite(Number(r.score)) ? Number(r.score) : 0,
+      total: Number.isFinite(Number(r.total)) ? Number(r.total) : 0,
+      correct: Number.isFinite(Number(r.correct)) ? Number(r.correct) : 0,
+      wrong: Number.isFinite(Number(r.wrong)) ? Number(r.wrong) : 0
+    };
+  }
+  function renderScore(result) {
+    const r = result || currentScore();
+    $("khtScore").textContent = `${r.score} / ${r.total}`;
+    $("khtDetail").textContent = `Đúng: ${r.correct} · Sai: ${r.wrong}`;
+  }
+  document.addEventListener("homeworkscorechange", e => renderScore(e.detail));
+  // Handles the case where the score bot initializes after this tracker.
+  const poll = setInterval(() => renderScore(), 1500);
+  setTimeout(() => clearInterval(poll), 15000);
+
+  $("khtToggle").addEventListener("click", () => panel.classList.toggle("open"));
+  $("khtSubmit").addEventListener("click", () => {
+    const email = emailInput.value.trim();
+    const studentName = nameInput.value.trim();
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      status.textContent = "Vui lòng nhập email hợp lệ."; emailInput.focus(); return;
     }
-  }, true);
-  log("Started");
-  update();
-  if (!localStorage.getItem(STUDENT_KEY)) panel.classList.add("open");
+    if (!studentName) { status.textContent = "Vui lòng nhập tên học viên."; nameInput.focus(); return; }
+    if (isIndex) { status.textContent = "Hãy mở một bài tập cụ thể rồi Submit tại trang bài đó."; return; }
+
+    localStorage.setItem(EMAIL_KEY, email);
+    localStorage.setItem(NAME_KEY, studentName);
+    const r = currentScore();
+    const record = {
+      email: email,
+      studentName: studentName,
+      course: CONFIG.course,
+      folderName: CONFIG.course,
+      homeworkName: pageLabel,
+      lesson: pageLabel,
+      score: r.score,
+      total: r.total,
+      correct: r.correct,
+      wrong: r.wrong,
+      wrongAnswers: `Số câu sai: ${r.wrong}`,
+      status: "Submitted",
+      submittedAt: new Date().toISOString(),
+      pageUrl: location.href
+    };
+    const btn = $("khtSubmit");
+    btn.disabled = true; btn.textContent = "ĐANG GỬI...";
+    fetch(CONFIG.sheetsUrl, {
+      method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(record)
+    }).then(() => {
+      status.textContent = `Đã gửi yêu cầu nộp ${pageLabel}. Điểm: ${r.score}/${r.total}.`;
+    }).catch(() => {
+      status.textContent = "Không gửi được dữ liệu. Vui lòng kiểm tra kết nối mạng và thử lại.";
+    }).finally(() => {
+      btn.disabled = false; btn.textContent = "SUBMIT HOMEWORK";
+    });
+  });
+  renderScore();
+  if (!localStorage.getItem(NAME_KEY) || !localStorage.getItem(EMAIL_KEY)) panel.classList.add("open");
 })();

@@ -81,5 +81,7 @@ rec.addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia|
 stop.addEventListener('click',()=>{if(recorder?.state!=='inactive')recorder.stop();rec.disabled=false;stop.disabled=true;});
 document.getElementById('reset').addEventListener('click',()=>{if(recorder?.state==='recording')recorder.stop();audio.pause();audio.removeAttribute('src');audio.hidden=true;chunks=[];rec.disabled=false;stop.disabled=true;status.textContent='Recording cleared.';});
 </script>
+<script src="./homework-score-bot.js"></script>
 <script src="./tracker.js"></script>
+<script src="speaking-recognition.js"></script>
 </body></html>
