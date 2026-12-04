@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 3 – Animal Words & Grammar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#f2f6fa;font-family:Arial,sans-serif;color:#243746}.sheet{max-width:900px;margin:auto;background:#fff;border-radius:16px;padding:clamp(16px,4vw,30px);box-shadow:0 6px 24px #173b5e18}header{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #e0e8ee;padding-bottom:16px}.brand{font-size:23px;font-weight:900;color:#d51d43}.brand span{display:block;text-align:right;color:#17212a;font-size:18px}.meta{text-align:right;font-size:12px;line-height:1.8}h1{text-align:center;color:#173b5e;margin:24px 0 4px}.sub{text-align:center;color:#718394;margin:0 0 28px}h2{color:#173b5e;font-size:20px;margin:24px 0 8px}.hint{color:#718394;font-size:14px;line-height:1.5}.search-layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;max-width:590px}.cell{aspect-ratio:1;border:1px solid #d5e0e7;border-radius:6px;background:#f7fafc;color:#244762;font-size:clamp(12px,2.2vw,17px);font-weight:800;cursor:grab;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}.cell:active{cursor:grabbing}.cell.selected{background:#ffe7a3;border-color:#d9a832}.cell.found{background:#d9f2e5;border-color:#5eae82;color:#176443}.wordbank{border:1px solid #d9e4ea;border-radius:12px;padding:13px}.wordbank h3{margin:0 0 10px;color:#173b5e;font-size:15px}.word{display:block;padding:7px 8px;margin:5px 0;border-radius:7px;background:#f3f7fa;font-size:13px;font-weight:800;letter-spacing:.3px}.word.done{background:#d9f2e5;color:#176443;text-decoration:line-through}.status{margin-top:12px;font-size:13px;color:#5c7182;min-height:18px}.q{border:1px solid #d9e4ea;border-radius:12px;padding:15px;margin:11px 0}.question{font-weight:bold;margin-bottom:12px}.opt{padding:9px 15px;margin:3px;border:1px solid #d5e0e7;border-radius:8px;background:#f6f9fb;cursor:pointer;font-weight:bold}.opt.sel{background:#e2f5ec;border-color:#2c9b77}.opt.good{background:#d9f2e5;border-color:#5eae82}.opt.bad{background:#fde8e9;border-color:#d87980}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0}.actions button{padding:12px 18px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}.check{background:#19a895;color:white}.retry{background:#eaf0f4;color:#29465c}#score{font-weight:bold;color:#173b5e}.qfb{font-size:13px;margin-top:8px}@media(max-width:650px){body{padding:8px}.search-layout{grid-template-columns:1fr}.grid{gap:3px}.cell{border-radius:4px}.wordbank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.wordbank h3{grid-column:1/-1}.meta{font-size:10px}}
+</style></head><body><main class="sheet">
+<header><div class="brand">FREETALK<span>ENGLISH</span></div><div class="meta"><b>HOME STUDY WORKSHEET</b><br>UNIT 3 – LESSON 2<br>Name: .....................................<br>Date: ......................................</div></header>
+<h1>UNIT 3 – ANIMALS</h1><p class="sub">Words and Grammar Practice</p>
+<h2>I. 🔎 Word Search</h2><p class="hint">Find all 10 hidden animal words. Drag your finger or mouse from the first letter to the last letter. Words can go across, down or diagonally. Found words will turn green.</p>
+<div class="search-layout"><div><div class="grid" id="grid" aria-label="Word search puzzle"></div><div class="status" id="wordStatus">0 / 10 words found</div></div><aside class="wordbank"><h3>Find these words</h3><div id="bank"></div></aside></div>
+<h2>II. ✓ Circle the Correct Answer.</h2>
+<div class="q" data-answer="does"><div class="question">1. What ______ it look like?</div><button class="opt" data-value="do">A. do</button><button class="opt" data-value="does">B. does</button><div class="qfb"></div></div>
+<div class="q" data-answer="has"><div class="question">2. It ______ a long tail.</div><button class="opt" data-value="have">A. have</button><button class="opt" data-value="has">B. has</button><div class="qfb"></div></div>
+<div class="q" data-answer="don't have"><div class="question">3. They ______ wings.</div><button class="opt" data-value="don't have">A. don't have</button><button class="opt" data-value="doesn't have">B. doesn't have</button><div class="qfb"></div></div>
+<div class="actions"><button class="check" id="check">Check answers</button><button class="retry" id="retry">Try again</button><span id="score"></span></div>
+</main><script>
+const puzzle=[["V", "O", "T", "S", "Z", "J", "M", "X", "N", "O", "R", "S", "E"], ["Z", "B", "C", "N", "O", "C", "R", "J", "L", "U", "S", "M", "U"], ["W", "N", "S", "S", "L", "F", "U", "W", "F", "R", "H", "O", "S"], ["S", "B", "Z", "Q", "T", "G", "T", "D", "U", "Q", "A", "O", "L"], ["N", "C", "A", "A", "T", "U", "E", "F", "Q", "L", "R", "T", "O"], ["C", "W", "S", "S", "H", "P", "D", "A", "U", "K", "P", "H", "W"], ["L", "Q", "A", "F", "I", "E", "A", "X", "A", "R", "C", "S", "G"], ["X", "F", "X", "R", "T", "J", "W", "H", "Q", "U", "L", "K", "J"], ["T", "B", "T", "T", "J", "I", "W", "G", "P", "E", "A", "I", "G"], ["I", "S", "O", "T", "U", "B", "O", "O", "D", "R", "W", "N", "U"], ["A", "P", "I", "U", "H", "S", "C", "A", "R", "Y", "S", "C", "O"], ["S", "U", "C", "U", "T", "E", "E", "K", "L", "A", "D", "E", "C"], ["S", "H", "A", "R", "D", "S", "H", "E", "L", "L", "F", "U", "Q"]], targets=["CUTE", "SHARPCLAWS", "SOFTFUR", "FAST", "STRIPEDFUR", "SLOW", "SCARY", "SPOTTEDFUR", "HARDSHELL", "SMOOTHSKIN"];
+const gridEl=document.getElementById('grid'), bankEl=document.getElementById('bank');
+const found=new Set();
+const cells=[];
+let dragStart=null, dragPath=[], dragging=false;
+targets.forEach(w=>{let s=document.createElement('span');s.className='word';s.id='bank-'+w;s.textContent=w;bankEl.append(s)});
+puzzle.forEach((row,r)=>row.forEach((letter,c)=>{
+ let b=document.createElement('button');b.type='button';b.className='cell';b.textContent=letter;b.dataset.r=r;b.dataset.c=c;
+ gridEl.append(b);cells.push(b);
+}));
+function cellAtPoint(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.cell'):null}
+function clearDrag(){dragPath.forEach(([r,c])=>{const cell=cells[r*puzzle[0].length+c];if(cell&&!cell.classList.contains('found'))cell.classList.remove('selected')});dragPath=[]}
+function makePath(end){
+ const dr=end[0]-dragStart[0], dc=end[1]-dragStart[1];
+ if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))) return [];
+ const steps=Math.max(Math.abs(dr),Math.abs(dc));
+ const sr=steps?dr/steps:0, sc=steps?dc/steps:0;
+ const path=[];
+ for(let i=0;i<=steps;i++)path.push([dragStart[0]+sr*i,dragStart[1]+sc*i]);
+ return path;
+}
+function previewPath(path){
+ clearDrag();dragPath=path;
+ path.forEach(([r,c])=>{const cell=cells[r*puzzle[0].length+c];if(cell&&!cell.classList.contains('found'))cell.classList.add('selected')});
+}
+function finishDrag(){
+ if(!dragging)return;
+ dragging=false;
+ const seq=dragPath.map(([r,c])=>puzzle[r][c]).join('');
+ const reversed=seq.split('').reverse().join('');
+ const match=targets.find(w=>!found.has(w)&&(w===seq||w===reversed));
+ if(match){
+   found.add(match);
+   dragPath.forEach(([r,c])=>{const cell=cells[r*puzzle[0].length+c];cell.classList.remove('selected');cell.classList.add('found')});
+   document.getElementById('bank-'+match).classList.add('done');
+   updateStatus();
+ }else clearDrag();
+ dragStart=null;dragPath=[];
+}
+gridEl.addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('.cell');if(!cell||cell.classList.contains('found'))return;
+ e.preventDefault();dragging=true;dragStart=[+cell.dataset.r,+cell.dataset.c];previewPath([dragStart]);
+});
+document.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ const cell=cellAtPoint(e.clientX,e.clientY);if(!cell)return;
+ const end=[+cell.dataset.r,+cell.dataset.c];
+ const path=makePath(end);if(path.length)previewPath(path);
+});
+document.addEventListener('pointerup',finishDrag);
+document.addEventListener('pointercancel',()=>{if(dragging){clearDrag();dragging=false;dragStart=null;dragPath=[]}});
+function updateStatus(){document.getElementById('wordStatus').textContent=found.size+' / '+targets.length+' words found'+(found.size===targets.length?' — Great job!':'')}
+document.querySelectorAll('.q .opt').forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','good','bad'));b.classList.add('sel')});
+document.getElementById('check').onclick=()=>{let score=0,total=3;document.querySelectorAll('.q').forEach(q=>{let chosen=q.querySelector('.opt.sel'),ok=chosen&&chosen.dataset.value===q.dataset.answer;q.querySelectorAll('.opt').forEach(x=>x.classList.remove('good','bad'));let fb=q.querySelector('.qfb');if(ok){score++;chosen.classList.add('good');fb.textContent='✓ Correct!';fb.style.color='#21845b'}else{if(chosen)chosen.classList.add('bad');fb.textContent='✗ Try again.';fb.style.color='#c34b55'}});document.getElementById('score').textContent='Part II score: '+score+' / '+total};
+document.getElementById('retry').onclick=()=>{clearDrag();dragging=false;dragStart=null;dragPath=[];found.clear();cells.forEach(x=>x.classList.remove('found','selected'));targets.forEach(w=>document.getElementById('bank-'+w).classList.remove('done'));updateStatus();document.querySelectorAll('.q').forEach(q=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','good','bad'));q.querySelector('.qfb').textContent=''});document.getElementById('score').textContent=''};
+</script>
+<script src="./homework-score-bot.js"></script>
+<script src="./tracker.js"></script>
+<script src="speaking-recognition.js"></script>
+</body></html>

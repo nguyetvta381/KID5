@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freetalk English | Unit 4 Home – Lesson 6</title>
+<style>
+:root{--navy:#193d65;--teal:#18a69d;--line:#d9e7ef;--pale:#f3f9fd;--gold:#ffe7a1;--green:#dff5e7;--pink:#ffe8ee}
+*{box-sizing:border-box}body{margin:0;background:#f1f7fb;color:#26394d;font-family:Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:15px}
+header{background:linear-gradient(135deg,#eaf7ff,#effbf5);border:2px solid #d9e9ed;border-radius:22px;padding:20px;text-align:center}
+.brand{font-weight:900;letter-spacing:2px;color:#d52d4d}.brand span{color:#172d45}h1{color:var(--navy);font-size:clamp(25px,5vw,35px);margin:9px 0 2px}.sub{color:#688198;font-weight:700}
+.name{margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.name input{padding:9px;border:2px solid #cbdfe9;border-radius:10px;font-size:14px}
+section{background:white;border:1px solid #e2ebf1;border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 5px 18px #173d600c}
+h2{color:var(--navy);font-size:21px;margin:0 0 6px}.hint{font-size:14px;color:#71869a;line-height:1.5;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{border:2px solid #e4edf3;border-radius:15px;padding:12px;text-align:center;background:#fbfdff;min-width:0}
+.pic{font-size:42px;min-height:52px;display:flex;align-items:center;justify-content:center}.pattern{font-size:21px;font-weight:900;letter-spacing:2px;color:var(--navy);margin:7px 0}
+.options{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.opt{border:2px solid var(--line);background:#f2f8fc;color:#34536d;border-radius:10px;padding:8px 11px;font-weight:800;cursor:pointer}.opt:disabled{cursor:default}.opt.good{background:var(--green);border-color:#73c997;color:#216b43}.opt.bad{background:var(--pink);border-color:#e69aaa;color:#8b3b51}
+.feedback{font-size:13px;font-weight:800;min-height:18px;margin-top:7px;color:#27805b}
+.wordbank{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#f2f8fc;border:2px dashed #cddfe9;border-radius:14px;padding:12px;margin-bottom:14px}
+.bankword{background:white;border:2px solid #cfe0ea;border-radius:10px;padding:8px 14px;font-weight:900;color:#284e70}
+.sentence{display:grid;grid-template-columns:1fr;gap:9px;border:2px solid #e4edf3;border-radius:14px;padding:13px;margin:10px 0}
+.sentline{font-size:17px;font-weight:700;line-height:1.7}.blank{display:inline-block;min-width:95px;border:0;border-bottom:2px solid #7d9bb0;background:#f5faff;border-radius:6px;padding:3px 6px;color:var(--navy);font-size:16px;font-weight:900;text-align:center;cursor:pointer}
+.choices{display:flex;flex-wrap:wrap;gap:7px}.feedback.center{text-align:center;margin-top:12px}
+.btn{border:0;border-radius:11px;padding:10px 15px;background:var(--teal);color:white;font-weight:800;cursor:pointer;margin:3px}.btn.light{background:#eaf3fa;color:var(--navy)}
+.actions{text-align:center;margin-top:12px}.status{text-align:center;min-height:22px;color:#287d59;font-weight:800;margin-top:8px}
+.progress{height:9px;background:#e4edf3;border-radius:20px;overflow:hidden;margin:14px 0 6px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#83d6a7)}.stats{display:flex;justify-content:space-between;color:#71869a;font-size:13px}
+@media(max-width:560px){.wrap{padding:9px}section{padding:13px}.grid{gap:7px}.item{padding:9px 5px}.pic{font-size:34px}.pattern{font-size:18px}.opt{padding:7px 9px;font-size:13px}.sentline{font-size:15px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand">FREETALK <span>ENGLISH</span></div><div class="sub">HOME STUDY WORKSHEET · WS_ODI3_U4_L6</div><h1>🏠 UNIT 4: HOME</h1><div class="sub">Lesson 6: Sounds Fun!</div><div class="name"><input placeholder="Name"><input type="date" aria-label="Date"></div></header>
+<div class="progress"><div class="bar" id="bar"></div></div><div class="stats"><span id="progress">Let's begin!</span><span id="score">⭐ 0 stars</span></div>
+<section><h2>I. 🔤 Complete the Words</h2><p class="hint">Look at the picture. Choose the correct word to complete each pattern. Listen and say the word!</p><div class="grid" id="wordTasks"></div><div class="status" id="part1Status"></div></section>
+<section><h2>II. 🧩 Complete the Sentences</h2><p class="hint">Choose a word from the word bank to complete each sentence. Each word is used once.</p><div class="wordbank"><span class="bankword">home</span><span class="bankword">bone</span><span class="bankword">cake</span><span class="bankword">wave</span><span class="bankword">time</span></div><div id="sentenceTasks"></div><div class="status" id="part2Status"></div><div class="actions"><button class="btn light" id="reset">↻ Try again</button></div></section>
+<section style="text-align:center;background:#effbf5"><h2>🏆 Well Done!</h2><div style="font-size:34px">⭐ 🏠 ⭐</div><div class="status" id="finish">Complete both activities. You can do it!</div></section>
+</main>
+<script>
+const say=(t)=>{if(!('speechSynthesis'in window)){return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en-US/i.test(v.lang)&&/Google/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang));speechSynthesis.speak(u)};
+const words=[
+{pattern:'c_k_',answer:'cake',pic:'🎂',choices:['cake','coke']},
+{pattern:'h_m_',answer:'home',pic:'🏠',choices:['home','heme']},
+{pattern:'w_v_',answer:'wave',pic:'🌊',choices:['wave','wove','wavy']},
+{pattern:'sh_p_',answer:'shape',pic:'🔷',choices:['shape','shop','ship']},
+{pattern:'b_n_',answer:'bone',pic:'🦴',choices:['bone','bane']},
+{pattern:'t_m_',answer:'time',pic:'🕒',choices:['time','tame','tome']},
+{pattern:'d_v_',answer:'dive',pic:'🤿',choices:['dive','dove']},
+{pattern:'l_k_',answer:'lake',pic:'🏞️',choices:['lake','like','look','lock']},
+{pattern:'n_t_',answer:'note',pic:'📝',choices:['note','neat']},
+{pattern:'b_k_',answer:'bake',pic:'🧁',choices:['bake','bike','book','back']}
+]
+let wordDone=new Set(),sentenceDone=new Set(),stars=0;
+const wordRoot=document.getElementById('wordTasks');
+words.forEach((w,i)=>{let card=document.createElement('div');card.className='item';let pic=document.createElement('div');pic.className='pic';pic.textContent=w.pic;let pat=document.createElement('div');pat.className='pattern';pat.textContent=(i+1)+'. '+w.pattern;let listen=document.createElement('button');listen.className='btn light';listen.textContent='🔊 Listen';listen.onclick=()=>say(w.answer);let opts=document.createElement('div');opts.className='options';let fb=document.createElement('div');fb.className='feedback';w.choices.forEach(c=>{let b=document.createElement('button');b.className='opt';b.textContent=c;b.onclick=()=>{if(wordDone.has(i))return;if(c===w.answer){wordDone.add(i);b.classList.add('good');[...opts.children].forEach(x=>x.disabled=true);fb.textContent='✓ Great!';stars++;update()}else{b.classList.add('bad');fb.textContent='Try again!';setTimeout(()=>b.classList.remove('bad'),550)}};opts.append(b)});card.append(pic,pat,listen,opts,fb);wordRoot.append(card)});
+const sentenceData=[
+{before:'My dog like this ',answer:'bone',after:'.'},
+{before:'What ',answer:'time',after:' is it? It’s 2 o’clock.'},
+{before:'There’s a big ',answer:'wave',after:' in the sea.'},
+{before:'My mom is making a birthday ',answer:'cake',after:' for me.'},
+{before:'I often help my mom at ',answer:'home',after:'.'}
+];
+const sentenceRoot=document.getElementById('sentenceTasks');
+sentenceData.forEach((q,i)=>{let card=document.createElement('div');card.className='sentence';let line=document.createElement('div');line.className='sentline';line.append(document.createTextNode((i+1)+'. '+q.before));let blank=document.createElement('button');blank.className='blank';blank.textContent='________';line.append(blank,document.createTextNode(q.after));let opts=document.createElement('div');opts.className='choices';let fb=document.createElement('div');fb.className='feedback';let choices=['home','bone','cake','wave','time'];choices.forEach(c=>{let b=document.createElement('button');b.className='opt';b.textContent=c;b.onclick=()=>{if(sentenceDone.has(i))return;if(c===q.answer){sentenceDone.add(i);blank.textContent=c;blank.style.background='#dff5e7';blank.style.borderColor='#73c997';[...opts.children].forEach(x=>x.disabled=true);b.classList.add('good');fb.textContent='✓ Correct!';stars++;update()}else{b.classList.add('bad');fb.textContent='Try another word.';setTimeout(()=>b.classList.remove('bad'),550)}};opts.append(b)});card.append(line,opts,fb);sentenceRoot.append(card)});
+function update(){let done=wordDone.size+sentenceDone.size,total=words.length+sentenceData.length;document.getElementById('bar').style.width=(done/total*100)+'%';document.getElementById('progress').textContent=done+' / '+total+' answers completed';document.getElementById('score').textContent='⭐ '+stars+' stars';document.getElementById('part1Status').textContent=wordDone.size===10?'🌟 All 10 words completed!':'';document.getElementById('part2Status').textContent=sentenceDone.size===5?'🌟 All sentences completed!':'';if(done===total)document.getElementById('finish').textContent='Fantastic! You finished your homework!'}
+document.getElementById('reset').onclick=()=>location.reload();
+update();
+</script>
+<script src="./homework-score-bot.js"></script>
+<script src="./tracker.js"></script>
+<script src="speaking-recognition.js"></script>
+</body></html>
