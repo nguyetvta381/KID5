@@ -80,4 +80,6 @@ let recorder,stream,chunks=[];const rec=document.getElementById('record'),stop=d
 rec.addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Recording is not supported in this browser. Please use Chrome or Edge.';return;}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{audio.src=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));audio.hidden=false;status.textContent='Done! Press Play to listen to your speaking.';stream?.getTracks().forEach(t=>t.stop());stream=null;};recorder.start();rec.disabled=true;stop.disabled=false;status.textContent='Recording… Describe the picture using “There is” and “There are”.';}catch(e){status.textContent='Please allow microphone access and try again.';}});
 stop.addEventListener('click',()=>{if(recorder?.state!=='inactive')recorder.stop();rec.disabled=false;stop.disabled=true;});
 document.getElementById('reset').addEventListener('click',()=>{if(recorder?.state==='recording')recorder.stop();audio.pause();audio.removeAttribute('src');audio.hidden=true;chunks=[];rec.disabled=false;stop.disabled=true;status.textContent='Recording cleared.';});
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

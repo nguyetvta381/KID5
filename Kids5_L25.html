@@ -59,4 +59,6 @@ let recorder=null,chunks=[],stream=null;
 document.getElementById('record').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{let audio=document.getElementById('playback');audio.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));audio.style.display='block';document.getElementById('recordStatus').textContent='Recording saved on this device. Listen to your speaking!';stream.getTracks().forEach(t=>t.stop())};recorder.start();document.getElementById('record').disabled=true;document.getElementById('stop').disabled=false;document.getElementById('recordStatus').textContent='🔴 Recording... speak now!'}catch(e){document.getElementById('recordStatus').textContent='Please allow microphone access in your browser.'}};
 document.getElementById('stop').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();document.getElementById('record').disabled=false;document.getElementById('stop').disabled=true}};
 update();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

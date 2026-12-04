@@ -143,5 +143,7 @@ start.onclick=async()=>{
 stop.onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();status.textContent='Saving your recording...';}};
 again.onclick=()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;playback.pause();playback.removeAttribute('src');playback.hidden=true;again.disabled=true;start.disabled=false;status.textContent='Ready to record again.';};
 </script>
+
+<script src="./tracker.js"></script>
 </body>
 </html>

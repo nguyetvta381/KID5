@@ -69,4 +69,6 @@ sentenceData.forEach(sentenceTask);
 const practice=['seat, team, leaf, seal','join, peach, coin, foil','teacher','I have a silver coin.','Put the oil on foil.'];
 practice.forEach(line=>{let d=document.createElement('div');d.className='record';d.innerHTML='<div class="prompt">'+line+'</div><button class="btn light">🔊 Listen</button><button class="btn pink">🎙️ Record</button><button class="btn light" disabled>■ Stop</button><div class="feedback" style="color:#806b3c">Listen, then say it aloud.</div><audio controls style="display:none"></audio>';let [listen,rec,stop]=d.querySelectorAll('button'),f=d.querySelector('.feedback'),a=d.querySelector('audio'),r,chunks=[];listen.onclick=()=>say(line);rec.onclick=async()=>{try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];r=new MediaRecorder(stream);r.ondataavailable=e=>chunks.push(e.data);r.onstop=()=>{a.src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));a.style.display='block';f.textContent='Recording ready! Listen to your voice.';stream.getTracks().forEach(t=>t.stop())};r.start();rec.disabled=true;stop.disabled=false;f.textContent='🔴 Recording... speak now!'}catch(e){f.textContent='Please allow microphone access in your browser.'}};stop.onclick=()=>{if(r&&r.state==='recording'){r.stop();rec.disabled=false;stop.disabled=true}};document.getElementById('speaking').append(d)});
 update();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

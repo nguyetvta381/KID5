@@ -67,4 +67,6 @@ function updateStatus(){document.getElementById('wordStatus').textContent=found.
 document.querySelectorAll('.q .opt').forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','good','bad'));b.classList.add('sel')});
 document.getElementById('check').onclick=()=>{let score=0,total=3;document.querySelectorAll('.q').forEach(q=>{let chosen=q.querySelector('.opt.sel'),ok=chosen&&chosen.dataset.value===q.dataset.answer;q.querySelectorAll('.opt').forEach(x=>x.classList.remove('good','bad'));let fb=q.querySelector('.qfb');if(ok){score++;chosen.classList.add('good');fb.textContent='✓ Correct!';fb.style.color='#21845b'}else{if(chosen)chosen.classList.add('bad');fb.textContent='✗ Try again.';fb.style.color='#c34b55'}});document.getElementById('score').textContent='Part II score: '+score+' / '+total};
 document.getElementById('retry').onclick=()=>{clearDrag();dragging=false;dragStart=null;dragPath=[];found.clear();cells.forEach(x=>x.classList.remove('found','selected'));targets.forEach(w=>document.getElementById('bank-'+w).classList.remove('done'));updateStatus();document.querySelectorAll('.q').forEach(q=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel','good','bad'));q.querySelector('.qfb').textContent=''});document.getElementById('score').textContent=''};
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

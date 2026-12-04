@@ -51,4 +51,6 @@ let recs={};async function startRec(i){let status=document.getElementById('statu
 function stopRec(i){if(recs[i]){recs[i].r.stop();document.getElementById('rec'+i).disabled=false;document.getElementById('stop'+i).disabled=true}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
 speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();make('words');make('listen');buildSpeak();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

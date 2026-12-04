@@ -84,4 +84,6 @@ gridEl.addEventListener('pointercancel',()=>{dragStart=null;selection=[];paint()
 document.getElementById('clear').onclick=()=>{dragStart=null;selection=[];paint();document.getElementById('status').textContent='Selection cleared.'};
 document.getElementById('reset').onclick=()=>{found.clear();targets.forEach(t=>document.getElementById('word-'+t.name).classList.remove('done'));selection=[];dragStart=null;paint();update();document.getElementById('status').textContent='Start again! Find the 10 words.'};
 update();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

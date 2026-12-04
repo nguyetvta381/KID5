@@ -56,4 +56,6 @@ function place(slot,w){if(!slot||!w)return;Object.keys(assigned).forEach(k=>{if(
 grid.querySelectorAll('.drop-slot').forEach(s=>{s.addEventListener('dragover',e=>{e.preventDefault();s.classList.add('over')});s.addEventListener('dragleave',()=>s.classList.remove('over'));s.addEventListener('drop',e=>{e.preventDefault();s.classList.remove('over');place(s,e.dataTransfer.getData('text/plain'))});s.addEventListener('click',()=>{if(selectedWord)place(s,selectedWord)})});
 document.getElementById('check2').onclick=()=>{let score=0;grid.querySelectorAll('.drop-slot').forEach(s=>{const ok=assigned[s.dataset.slot]===positions.find(p=>p.n===Number(s.dataset.slot)).a;if(ok)score++;s.style.borderColor=ok?'#49a879':(assigned[s.dataset.slot]?'#d46a6a':'#a9bfd7');s.style.background=ok?'#e7f8ef':(assigned[s.dataset.slot]?'#fff0f0':'#f9fbff')});document.getElementById('feedback2').textContent=`You got ${score} / 6 correct.`};
 document.getElementById('reset2').onclick=()=>{Object.keys(assigned).forEach(k=>delete assigned[k]);selectedWord=null;grid.querySelectorAll('.drop-slot').forEach(s=>{s.style.borderColor='';s.style.background=''});document.getElementById('feedback2').textContent='';paint()};paint();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>

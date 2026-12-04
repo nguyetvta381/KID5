@@ -61,4 +61,6 @@ sentenceData.forEach((q,i)=>{let card=document.createElement('div');card.classNa
 function update(){let done=wordDone.size+sentenceDone.size,total=words.length+sentenceData.length;document.getElementById('bar').style.width=(done/total*100)+'%';document.getElementById('progress').textContent=done+' / '+total+' answers completed';document.getElementById('score').textContent='⭐ '+stars+' stars';document.getElementById('part1Status').textContent=wordDone.size===10?'🌟 All 10 words completed!':'';document.getElementById('part2Status').textContent=sentenceDone.size===5?'🌟 All sentences completed!':'';if(done===total)document.getElementById('finish').textContent='Fantastic! You finished your homework!'}
 document.getElementById('reset').onclick=()=>location.reload();
 update();
-</script></body></html>
+</script>
+<script src="./tracker.js"></script>
+</body></html>
